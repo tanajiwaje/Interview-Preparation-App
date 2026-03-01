@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}Attempt Preview{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+            <h3 class="section-title">Assessment Report Card</h3>
+            <p class="section-subtitle mb-0">{{ attempt.assessment.title }} | {{ attempt.status|upper }}</p>
+        </div>
+        {% if current_user.is_admin %}
+        <form method="post" action="{{ url_for('assessment.regenerate_report', attempt_id=attempt.id) }}">
+            <button type="submit" class="btn btn-sm btn-outline-primary">Regenerate Report</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card metric-card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Overall Score</p>
+                <h3 class="mb-0">{{ '%.2f'|format(attempt.score or 0) }}%</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card metric-card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Confidence</p>
+                <h3 class="mb-0">{{ '%.2f'|format(attempt.overall_confidence or 0) }}%</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card metric-card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Estimated Accuracy</p>
+                <h3 class="mb-0">{{ '%.2f'|format(attempt.overall_accuracy or 0) }}%</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="mb-3">Question-wise KPI Graph</h5>
+                {% if chart_rows and chart_rows|length > 0 %}
+                <div class="report-chart-wrap">
+                    <canvas id="reportChart"></canvas>
+                </div>
+                {% else %}
+                <div class="p-3 rounded border bg-light text-muted small">No KPI data available yet for chart.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="mb-3">Transcript Snapshot</h5>
+                <div class="p-3 rounded bg-light border small" style="max-height: 220px; overflow:auto;">
+                    {{ attempt.transcript or 'No transcript captured' }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="mb-2">Overall AI Report</h5>
+        <div class="p-3 rounded bg-light border" style="white-space: pre-line;">{{ attempt.generated_report or 'Report not generated yet.' }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="mb-3">Question Report Cards</h5>
+        {% for response in ordered_responses %}
+        <div class="preview-question mb-3">
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <h6 class="fw-semibold mb-2">Q{{ loop.index }}. {{ response.question.question_name }}</h6>
+                    <p class="mb-1"><span class="text-muted fw-semibold">Answer:</span> {{ response.answer_text or '-' }}</p>
+                    <p class="mb-2"><span class="text-muted fw-semibold">Transcript:</span> {{ response.transcript_text or '-' }}</p>
+
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small mb-1"><span>Score</span><span>{{ '%.2f'|format(response.score_pct or 0) }}%</span></div>
+                        <div class="progress" role="progressbar" aria-valuenow="{{ response.score_pct or 0 }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar bg-primary" style="width: {{ response.score_pct or 0 }}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small mb-1"><span>Confidence</span><span>{{ '%.2f'|format(response.confidence_pct or 0) }}%</span></div>
+                        <div class="progress" role="progressbar" aria-valuenow="{{ response.confidence_pct or 0 }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar bg-success" style="width: {{ response.confidence_pct or 0 }}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small mb-1"><span>Accuracy</span><span>{{ '%.2f'|format(response.accuracy_pct or 0) }}%</span></div>
+                        <div class="progress" role="progressbar" aria-valuenow="{{ response.accuracy_pct or 0 }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar bg-warning" style="width: {{ response.accuracy_pct or 0 }}%"></div>
+                        </div>
+                    </div>
+
+                    <p class="mb-1 mt-2"><span class="text-muted fw-semibold">AI Summary:</span> {{ response.ai_summary or 'Not available' }}</p>
+                    {% if response.ai_improvements %}
+                    <div class="small text-muted"><span class="fw-semibold">Improvements:</span></div>
+                    <ul class="small mb-0">
+                        {% for point in response.ai_improvements.split('\n') if point.strip() %}
+                        <li>{{ point }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+                <div class="col-lg-5">
+                    {% if response.video_path %}
+                    <video controls class="preview-video">
+                        <source src="{{ url_for('static', filename=response.video_path) }}" type="video/webm">
+                    </video>
+                    {% else %}
+                    <div class="p-3 rounded border bg-light text-muted small">No video captured for this question.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No responses submitted.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const rows = {{ chart_rows|tojson }};
+    const canvas = document.getElementById('reportChart');
+    if (!canvas || !rows || rows.length === 0) return;
+
+    const labels = rows.map(r => r.label);
+    const score = rows.map(r => r.score);
+    const confidence = rows.map(r => r.confidence);
+    const accuracy = rows.map(r => r.accuracy);
+
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [
+                { label: 'Score %', data: score, backgroundColor: 'rgba(47,128,237,0.75)' },
+                { label: 'Confidence %', data: confidence, backgroundColor: 'rgba(21,180,127,0.75)' },
+                { label: 'Accuracy %', data: accuracy, backgroundColor: 'rgba(244,162,97,0.75)' }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            scales: { y: { beginAtZero: true, max: 100 } }
+        }
+    });
+})();
+</script>
+{% endblock %}

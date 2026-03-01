@@ -1,0 +1,212 @@
+:root {
+    --brand-900: #0f2a43;
+    --brand-700: #1b4f72;
+    --brand-500: #2f80ed;
+    --accent: #ff8f5c;
+    --surface: #ffffff;
+    --surface-soft: #f7fbff;
+    --line: #d8e4f1;
+    --ink: #15253a;
+    --muted: #60748b;
+    --success-soft: #e8fff4;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Sora", sans-serif;
+    color: var(--ink);
+    background:
+        radial-gradient(1200px 400px at 95% -10%, #dff3ff 0%, transparent 60%),
+        radial-gradient(900px 350px at -10% 20%, #fcefe6 0%, transparent 55%),
+        linear-gradient(180deg, #f8fbff 0%, #eff5fb 100%);
+    min-height: 100vh;
+}
+
+.app-shell {
+    position: relative;
+    z-index: 2;
+}
+
+.app-nav {
+    background: linear-gradient(110deg, var(--brand-900), var(--brand-700));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 24px rgba(14, 27, 45, 0.2);
+}
+
+.brand-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(255, 143, 92, 0.2);
+}
+
+.navbar .nav-link {
+    border-radius: 999px;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link:focus {
+    background: rgba(255, 255, 255, 0.13);
+    color: #fff;
+}
+
+.card {
+    border: 1px solid var(--line) !important;
+    border-radius: 16px !important;
+    background: var(--surface);
+    box-shadow: 0 10px 24px rgba(24, 44, 72, 0.06) !important;
+}
+
+.card-body {
+    padding: 1.2rem 1.2rem;
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: #f6f9fd;
+    border-color: var(--line);
+}
+
+.table > :not(caption) > * > * {
+    padding: 0.85rem 0.75rem;
+}
+
+.table thead th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.form-control,
+.form-select {
+    border-color: var(--line);
+    border-radius: 12px;
+    padding: 0.62rem 0.78rem;
+    font-size: 0.92rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--brand-500);
+    box-shadow: 0 0 0 0.2rem rgba(47, 128, 237, 0.16);
+}
+
+.form-label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+    color: #2e4561;
+}
+
+.btn {
+    border-radius: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.btn-primary {
+    background: linear-gradient(110deg, var(--brand-700), var(--brand-500));
+    border: none;
+}
+
+.btn-success {
+    background: linear-gradient(110deg, #0b8a67, #15b47f);
+    border: none;
+}
+
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-light {
+    border-width: 1.2px;
+}
+
+.metric-card {
+    background: linear-gradient(180deg, #ffffff, var(--surface-soft));
+    border-left: 5px solid var(--accent);
+}
+
+.metric-card h3 {
+    font-weight: 700;
+}
+
+.timer-box {
+    background: linear-gradient(120deg, #1f334b, #243e61);
+    color: #fff;
+    padding: 0.56rem 0.88rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.auth-wrap {
+    min-height: calc(100vh - 140px);
+    display: flex;
+    align-items: center;
+}
+
+.auth-side {
+    background: linear-gradient(145deg, #0f2a43, #1d4f73);
+    color: #fff;
+    border-radius: 20px;
+    padding: 2rem;
+    min-height: 100%;
+}
+
+.auth-side p {
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.section-title {
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+}
+
+.section-subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.preview-question {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 0.95rem;
+    background: #fbfdff;
+}
+
+.preview-video {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #0f1725;
+}
+
+.report-chart-wrap {
+    position: relative;
+    width: 100%;
+    min-height: 300px;
+    height: clamp(280px, 38vh, 380px);
+}
+
+textarea {
+    resize: vertical;
+}
+
+@media (max-width: 991.98px) {
+    .auth-wrap {
+        min-height: auto;
+    }
+
+    .auth-side {
+        margin-bottom: 1rem;
+    }
+}

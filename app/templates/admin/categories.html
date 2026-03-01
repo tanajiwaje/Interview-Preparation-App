@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Category Master{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Category Master</h5>
+                <form method="post">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.name.label(class_='form-label') }}
+                        {{ form.name(class_='form-control') }}
+                    </div>
+                    <div class="form-check mb-3">
+                        {{ form.is_active(class_='form-check-input') }}
+                        {{ form.is_active.label(class_='form-check-label') }}
+                    </div>
+                    {{ form.submit(class_='btn btn-primary w-100') }}
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Categories</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Category Name</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat in categories %}
+                            <tr>
+                                <td>{{ cat.id }}</td>
+                                <td>{{ cat.name }}</td>
+                                <td>{{ 'Active' if cat.is_active else 'Inactive' }}</td>
+                                <td><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.edit_category', category_id=cat.id) }}">Edit</a></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-muted">No categories yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% include 'partials/pagination.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

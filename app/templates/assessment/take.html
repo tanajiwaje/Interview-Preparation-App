@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}{{ assessment.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+        <h3 class="mb-0">{{ assessment.title }}</h3>
+        <small class="text-muted">{{ assessment.assessment_number }} | {{ assessment.duration_minutes }} minutes | IST</small>
+    </div>
+    <div class="d-flex gap-2">
+        <div class="timer-box">Assessment Left: <span id="assessmentTimer" data-minutes="{{ assessment.duration_minutes }}">--:--</span></div>
+        <div class="timer-box">Question Left: <span id="questionTimer">--:--</span></div>
+    </div>
+</div>
+
+{% if not is_visible %}
+<div class="alert alert-warning">
+    Assessment is not visible yet. Scheduled at {{ assessment.start_datetime.strftime('%Y-%m-%d %H:%M:%S') }} IST.
+    Current IST time: {{ now.strftime('%Y-%m-%d %H:%M:%S') }}.
+</div>
+{% elif question_links|length == 0 %}
+<div class="alert alert-warning">No questions are assigned for this assessment.</div>
+{% else %}
+<form method="post" id="assessmentForm" data-upload-url="{{ upload_url }}" data-transcribe-url="{{ transcribe_url }}" data-speech-backend="{{ speech_backend }}">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% for link in question_links %}
+            <section class="card border-0 shadow-sm question-step {% if not loop.first %}d-none{% endif %}"
+                     data-question-index="{{ loop.index0 }}"
+                     data-question-id="{{ link.question_id }}"
+                     data-question-time="{{ link.question.time_limit_seconds }}"
+                     data-question-text="{{ link.question.question_text|e }}">
+                <div class="card-body">
+                    <h5>Q{{ loop.index }}. {{ link.question.question_name }}</h5>
+                    <p class="text-muted mb-2 question-text">{{ link.question.question_text }}</p>
+                    <small class="text-muted d-block mb-2">Time: {{ link.question.time_limit_seconds }} seconds | Level: {{ link.question.level }}</small>
+
+                    <div class="d-flex gap-2 mb-3">
+                        <button type="button" class="btn btn-sm btn-outline-dark read-question-now">Read Question</button>
+                        <div class="form-check mt-2">
+                            <input class="form-check-input auto-read-question" type="checkbox" checked>
+                            <label class="form-check-label">Auto-read each question once</label>
+                        </div>
+                    </div>
+
+                    <label class="form-label">Your Answer</label>
+                    <textarea class="form-control answer-input" name="answer_{{ link.question_id }}" rows="4" placeholder="Speak and/or type your answer"></textarea>
+
+                    <input type="hidden" name="transcript_{{ link.question_id }}" class="transcript-hidden">
+                    <input type="hidden" name="video_path_{{ link.question_id }}" class="video-hidden">
+                    <label class="form-label mt-2">Captured Transcript (Current Question)</label>
+                    <textarea class="form-control transcript-preview" rows="3" readonly></textarea>
+                    <small class="text-muted d-block mt-1 video-status">Video not recorded yet for this question.</small>
+                </div>
+            </section>
+            {% endfor %}
+            <input type="hidden" id="totalQuestionSeconds" value="{{ total_question_seconds }}">
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h6>Live Camera</h6>
+                    <video id="previewVideo" autoplay muted playsinline class="w-100 rounded border bg-dark"></video>
+                    <button type="button" id="startCamera" class="btn btn-sm btn-outline-primary mt-2">Start Camera</button>
+                    <button type="button" id="stopCamera" class="btn btn-sm btn-outline-secondary mt-2">Stop Camera</button>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h6>Speech Transcript (All Questions)</h6>
+                    <textarea id="fullTranscript" name="full_transcript" class="form-control" rows="6" readonly></textarea>
+                    <small class="text-muted d-block mt-1">Speech Backend: {{ speech_backend }}</small>
+                    <div class="d-flex gap-2 mt-2">
+                        <button type="button" id="startSpeech" class="btn btn-sm btn-outline-success">Start Speech</button>
+                        <button type="button" id="stopSpeech" class="btn btn-sm btn-outline-danger">Stop Speech</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="button" id="nextQuestion" class="btn btn-outline-primary">Next Question</button>
+                <button class="btn btn-success" type="submit">Submit Assessment</button>
+            </div>
+        </div>
+    </div>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+{% endblock %}

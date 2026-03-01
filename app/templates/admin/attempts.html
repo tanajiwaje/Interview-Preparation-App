@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}All Attempts{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h5 class="mb-3">All User Attempts</h5>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Assessment</th>
+                        <th>Status</th>
+                        <th>Score</th>
+                        <th>Confidence</th>
+                        <th>Accuracy</th>
+                        <th>Submitted (IST)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in attempts %}
+                    <tr>
+                        <td>{{ item.user.full_name }}</td>
+                        <td>{{ item.assessment.title }}</td>
+                        <td>{{ item.status }}</td>
+                        <td>{{ item.score if item.score is not none else 'Pending' }}</td>
+                        <td>{{ item.overall_confidence if item.overall_confidence is not none else 'Pending' }}</td>
+                        <td>{{ item.overall_accuracy if item.overall_accuracy is not none else 'Pending' }}</td>
+                        <td>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('assessment.preview_attempt', attempt_id=item.id) }}">View</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="text-muted">No attempts found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+</div>
+{% endblock %}

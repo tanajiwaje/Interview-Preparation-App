@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Register | Interview Prep{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="row g-4 w-100">
+        <div class="col-lg-5">
+            <div class="auth-side h-100 d-flex flex-column justify-content-center">
+                <h2 class="fw-bold mb-3">Create Candidate Account</h2>
+                <p class="mb-0">Register once and access upcoming assessments, attempt history, transcript details, and generated reports.</p>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card border-0">
+                <div class="card-body p-4 p-md-5">
+                    <h3 class="section-title">Register</h3>
+                    <p class="section-subtitle mb-4">Fill your details to create an account.</p>
+                    <form method="post">
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ form.full_name.label(class_='form-label') }}
+                            {{ form.full_name(class_='form-control') }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.email.label(class_='form-label') }}
+                            {{ form.email(class_='form-control') }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.mobile.label(class_='form-label') }}
+                            {{ form.mobile(class_='form-control', placeholder='10-digit mobile') }}
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                {{ form.password.label(class_='form-label') }}
+                                {{ form.password(class_='form-control') }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.confirm_password.label(class_='form-label') }}
+                                {{ form.confirm_password(class_='form-control') }}
+                            </div>
+                        </div>
+                        <div class="mt-4">{{ form.submit(class_='btn btn-success w-100 py-2') }}</div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

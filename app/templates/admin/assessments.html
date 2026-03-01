@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Assessments{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Create Assessment</h5>
+                <form method="post" id="assessmentCreateForm">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-2">
+                        {{ form.assessment_number.label(class_='form-label') }}
+                        {{ form.assessment_number(class_='form-control', placeholder='ASMT-001') }}
+                    </div>
+                    <div class="mb-2">
+                        {{ form.title.label(class_='form-label') }}
+                        {{ form.title(class_='form-control') }}
+                    </div>
+                    <div class="mb-2">
+                        {{ form.start_datetime.label(class_='form-label') }}
+                        {{ form.start_datetime(class_='form-control', id='startDatetimeIst') }}
+                        <small class="text-muted">All scheduling is in IST.</small>
+                    </div>
+                    <div class="form-check mb-2">
+                        {{ form.start_now(class_='form-check-input', id='startNow') }}
+                        {{ form.start_now.label(class_='form-check-label') }}
+                    </div>
+                    <div class="mb-2">
+                        {{ form.duration_minutes.label(class_='form-label') }}
+                        {{ form.duration_minutes(class_='form-control') }}
+                    </div>
+                    <div class="mb-2">
+                        {{ form.category_id.label(class_='form-label') }}
+                        {{ form.category_id(class_='form-select', id='assessmentCategory') }}
+                    </div>
+                    <div class="mb-2">
+                        {{ form.question_ids.label(class_='form-label') }}
+                        <select class="form-select" id="questionFilterHelper" multiple size="6">
+                            {% for q in all_questions %}
+                                <option value="{{ q.id }}" data-category-id="{{ q.category_id }}">
+                                    {{ q.question_name }} ({{ q.level }} | {{ q.time_limit_seconds }}s)
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if all_questions|length == 0 %}
+                        <small class="text-danger">Create active questions first.</small>
+                        {% endif %}
+                        {{ form.question_ids(class_='form-select d-none', size='6', id='questionIds') }}
+                        <small class="text-muted">Use Ctrl/Command for multi-select. Questions are filtered by category.</small>
+                    </div>
+                    <div class="form-check mb-3">
+                        {{ form.is_active(class_='form-check-input') }}
+                        {{ form.is_active.label(class_='form-check-label') }}
+                    </div>
+                    {{ form.submit(class_='btn btn-primary w-100') }}
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Assessment Schedule (IST)</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Date Time (IST)</th>
+                                <th>Duration</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in assessments %}
+                            <tr>
+                                <td>{{ a.assessment_number }}</td>
+                                <td>{{ a.title }}</td>
+                                <td>{{ a.category.name }}</td>
+                                <td>{{ a.start_datetime.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>{{ a.duration_minutes }} min</td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('assessment.prepare_assessment', assessment_id=a.id) }}">Preview</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" class="text-muted">No assessments yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% include 'partials/pagination.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}AI Settings{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="section-title">Admin AI Settings</h4>
+                <p class="section-subtitle mb-4">Configure scoring engine and local model without code changes.</p>
+
+                <form method="post">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.preset_profile.label(class_='form-label') }}
+                        <div class="d-flex gap-2">
+                            {{ form.preset_profile(class_='form-select') }}
+                            <button class="btn btn-outline-primary" type="submit" name="action" value="apply_preset">Apply Preset</button>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+                        {{ form.llm_backend.label(class_='form-label') }}
+                        {{ form.llm_backend(class_='form-select') }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.ollama_base_url.label(class_='form-label') }}
+                        {{ form.ollama_base_url(class_='form-control', placeholder='http://127.0.0.1:11434') }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.ollama_model.label(class_='form-label') }}
+                        {{ form.ollama_model(class_='form-control', placeholder='qwen2.5:3b-instruct') }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.llama_cpp_model_path.label(class_='form-label') }}
+                        {{ form.llama_cpp_model_path(class_='form-control', placeholder='C:\\models\\qwen2.5-3b-instruct-q4_k_m.gguf') }}
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            {{ form.llama_cpp_n_ctx.label(class_='form-label') }}
+                            {{ form.llama_cpp_n_ctx(class_='form-control') }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.llama_cpp_n_threads.label(class_='form-label') }}
+                            {{ form.llama_cpp_n_threads(class_='form-control') }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.llm_timeout_seconds.label(class_='form-label') }}
+                        {{ form.llm_timeout_seconds(class_='form-control') }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.speech_backend.label(class_='form-label') }}
+                        {{ form.speech_backend(class_='form-select') }}
+                    </div>
+                    <div class="mb-4">
+                        {{ form.speech_model_size.label(class_='form-label') }}
+                        {{ form.speech_model_size(class_='form-select') }}
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-outline-secondary" type="submit" name="action" value="test_connection">Test Connection</button>
+                        <button class="btn btn-primary" type="submit" name="action" value="save">Save AI Settings</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="mb-3">Preset Details</h5>
+                <div class="small mb-2"><strong>safe_8gb</strong>: `qwen2.5:3b-instruct` (Ollama)</div>
+                <div class="small mb-2"><strong>balanced</strong>: `llama3.2:3b` (Ollama)</div>
+                <div class="small mb-2"><strong>high_quality</strong>: `qwen2.5:7b-instruct` (Ollama)</div>
+                <div class="small mb-3"><strong>project_local</strong>: llama.cpp backend (no Ollama service)</div>
+
+                <div class="alert alert-info mb-2 small">
+                    <strong>Heuristic:</strong> fully local formula-based evaluation, no model/API billing.
+                </div>
+                <div class="alert alert-warning mb-2 small">
+                    <strong>Ollama:</strong> requires Ollama app/service running.
+                </div>
+                <div class="alert alert-success mb-0 small">
+                    <strong>Project Local:</strong> install <code>llama-cpp-python</code> in this venv + provide GGUF file path.
+                </div>
+                <div class="alert alert-primary mt-2 mb-0 small">
+                    <strong>Speech backend:</strong> choose browser live speech, python local whisper, or manual only.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

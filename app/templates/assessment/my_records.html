@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}My Records{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <h3 class="section-title">My Assessment Records</h3>
+    <p class="section-subtitle mb-0">Track your attempts, AI score trends, transcript insights, and report cards.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card metric-card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Total Attempts</p>
+                <h3 class="mb-0">{{ stats.total_attempts }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card metric-card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Completed</p>
+                <h3 class="mb-0">{{ stats.completed_attempts }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card metric-card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Average Score</p>
+                <h3 class="mb-0">{{ '%.2f'|format(stats.avg_score) }}%</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="mb-0">Attempt History</h5>
+            <span class="badge text-bg-light">IST Timezone</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Assessment</th>
+                        <th>Status</th>
+                        <th>Score</th>
+                        <th>Confidence</th>
+                        <th>Accuracy</th>
+                        <th>Report Preview</th>
+                        <th>Submitted (IST)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in attempts %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ item.assessment.title }}</div>
+                            <div class="small text-muted">Attempt #{{ item.id }}</div>
+                        </td>
+                        <td>
+                            {% if item.status == 'submitted' %}
+                            <span class="badge text-bg-success">Submitted</span>
+                            {% else %}
+                            <span class="badge text-bg-secondary">{{ item.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="fw-semibold">{{ item.score if item.score is not none else 'Pending' }}</span></td>
+                        <td>{{ item.overall_confidence if item.overall_confidence is not none else 'Pending' }}</td>
+                        <td>{{ item.overall_accuracy if item.overall_accuracy is not none else 'Pending' }}</td>
+                        <td class="small text-muted" style="max-width: 280px;">
+                            {% if item.generated_report %}
+                                {{ item.generated_report[:120] }}{% if item.generated_report|length > 120 %}...{% endif %}
+                            {% else %}
+                                Pending LLM evaluation.
+                            {% endif %}
+                        </td>
+                        <td>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            <a class="btn btn-sm btn-primary" href="{{ url_for('assessment.preview_attempt', attempt_id=item.id) }}">View Report</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="text-muted">No attempts yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+</div>
+{% endblock %}

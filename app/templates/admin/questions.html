@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Question Master{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Question Master</h5>
+                <form method="post">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-2">
+                        {{ form.question_name.label(class_='form-label') }}
+                        {{ form.question_name(class_='form-control') }}
+                    </div>
+                    <div class="mb-2">
+                        {{ form.question_text.label(class_='form-label') }}
+                        {{ form.question_text(class_='form-control', rows='4') }}
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            {{ form.time_limit_seconds.label(class_='form-label') }}
+                            {{ form.time_limit_seconds(class_='form-control') }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.level.label(class_='form-label') }}
+                            {{ form.level(class_='form-select') }}
+                        </div>
+                    </div>
+                    <div class="mt-2 mb-2">
+                        {{ form.category_id.label(class_='form-label') }}
+                        {{ form.category_id(class_='form-select') }}
+                    </div>
+                    <div class="form-check mb-3">
+                        {{ form.is_active(class_='form-check-input') }}
+                        {{ form.is_active.label(class_='form-check-label') }}
+                    </div>
+                    {{ form.submit(class_='btn btn-primary w-100') }}
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Questions</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Time</th>
+                                <th>Level</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for q in questions %}
+                            <tr>
+                                <td>{{ q.question_name }}</td>
+                                <td>{{ q.category.name }}</td>
+                                <td>{{ q.time_limit_seconds }} sec</td>
+                                <td>{{ q.level }}</td>
+                                <td>{{ 'Active' if q.is_active else 'Inactive' }}</td>
+                                <td><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.edit_question', question_id=q.id) }}">Edit</a></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" class="text-muted">No questions yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% include 'partials/pagination.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
