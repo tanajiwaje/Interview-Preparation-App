@@ -27,3 +27,6 @@ Thumbs.db
 
 # Logs
 *.log
+# Runtime uploads
+app/static/uploads/question_videos/*
+!app/static/uploads/question_videos/.gitkeep
